@@ -100,6 +100,13 @@ class PanierController extends Controller
     {
         abort_unless((int) $panier->user_id === (int) auth()->id(), 404);
 
+        // Les soins d'un dentiste se règlent en bloc : retirer l'une des lignes retire tout l'ordre du panier.
+        if ($panier->ordre_soins_id) {
+            Panier::query()->where('user_id', auth()->id())->where('ordre_soins_id', $panier->ordre_soins_id)->delete();
+
+            return $this->ok(['message' => 'Soins retirés du panier.', 'data' => 1]);
+        }
+
         return $this->retirer($panier->id, 'Retrait ligne panier');
     }
 

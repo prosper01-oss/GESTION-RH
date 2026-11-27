@@ -97,4 +97,33 @@ return [
         'retention_days' => max(30, (int) env('OMIT_BACKUP_RETENTION_DAYS', 30)),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pointage par badge QR (module Admin de sécurité)
+    |--------------------------------------------------------------------------
+    |
+    | duplicate_window_minutes : un second scan dans ce délai est ignoré
+    | (« Déjà pointé »). badge_validity_years : durée de validité d'un badge.
+    | badge_renewal_alert_days : alerte de renouvellement avant expiration.
+    | lost_badge_contact : numéro imprimé au dos du badge.
+    | overtime_threshold_minutes : dépassement minimal de l'heure de sortie
+    | compté en heures supplémentaires (évite de compter quelques minutes).
+    |
+    */
+
+    'pointage' => [
+        'duplicate_window_minutes' => (int) env('OMIT_POINTAGE_DUPLICATE_MINUTES', 2),
+        'badge_validity_years' => (int) env('OMIT_BADGE_VALIDITY_YEARS', 2),
+        'badge_renewal_alert_days' => (int) env('OMIT_BADGE_RENEWAL_ALERT_DAYS', 30),
+        'lost_badge_contact' => env('OMIT_LOST_BADGE_CONTACT', ''),
+        'overtime_threshold_minutes' => (int) env('OMIT_OVERTIME_THRESHOLD_MINUTES', 15),
+        // QR mural : renouvelé toutes les 30 secondes ; après le scan, l'agent a 5 minutes pour se connecter.
+        'kiosk_rotation_seconds' => (int) env('OMIT_KIOSK_ROTATION_SECONDS', 30),
+        'kiosk_claim_minutes' => (int) env('OMIT_KIOSK_CLAIM_MINUTES', 5),
+        // Adresse ouverte par les téléphones (ex. http://192.168.0.132). Vide : l'adresse de l'écran mural.
+        'kiosk_url' => env('OMIT_KIOSK_URL'),
+        // Début du lien imprimé dans le QR des badges (ex. http://192.168.0.132). Vide : APP_URL.
+        'badge_url' => env('OMIT_BADGE_URL'),
+    ],
+
 ];

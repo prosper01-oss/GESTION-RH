@@ -37,8 +37,29 @@ import RequestEdit from './pages/requests/RequestEdit';
 import RequestList from './pages/requests/RequestList';
 import RequestShow from './pages/requests/RequestShow';
 import CongeRHForm from './pages/rh/CongeRHForm';
+import PayItemSettings from './pages/paie/PayItemSettings';
+import PayTaxSettings from './pages/paie/PayTaxSettings';
+import PayDossierForm from './pages/paie/PayDossierForm';
+import PayEmployeeList from './pages/paie/PayEmployeeList';
+import PayPeriodList from './pages/paie/PayPeriodList';
+import PayPeriodDetail from './pages/paie/PayPeriodDetail';
+import PayVariablesForm from './pages/paie/PayVariablesForm';
+import PayslipDetail from './pages/paie/PayslipDetail';
+import PayChargesManager from './pages/paie/PayChargesManager';
+import PayDeclarationsPage from './pages/paie/PayDeclarationsPage';
 import DemandesRH from './pages/rh/DemandesRH';
 import PermissionRHForm from './pages/rh/PermissionRHForm';
+import AttendanceReports from './pages/pointage/AttendanceReports';
+import BadgeLink from './pages/pointage/BadgeLink';
+import Badges from './pages/pointage/Badges';
+import DailyAttendance from './pages/pointage/DailyAttendance';
+import EmployeeAttendance from './pages/pointage/EmployeeAttendance';
+import OvertimeApprovals from './pages/pointage/OvertimeApprovals';
+import PhoneCheckIn from './pages/pointage/PhoneCheckIn';
+import ScanStation from './pages/pointage/ScanStation';
+import SecurityDashboard from './pages/pointage/SecurityDashboard';
+import WallKiosk from './pages/pointage/WallKiosk';
+import WorkSchedules from './pages/pointage/WorkSchedules';
 import Reports from './pages/reports/Reports';
 import PermissionTypeSettings from './pages/settings/PermissionTypeSettings';
 import LeaveTypeSettings from './pages/settings/LeaveTypeSettings';
@@ -51,9 +72,16 @@ export default function App() {
                 <Route path="/connexion" element={<Login />} />
             </Route>
 
+            {/* Ouverte par le téléphone après le scan du QR mural ; renvoie elle-même vers la connexion. */}
+            <Route path="/pointer" element={<PhoneCheckIn />} />
+
             <Route element={<RequireAuth />}>
                 <Route element={<AuthLayout />}>
                     <Route path="/mot-de-passe" element={<ChangePassword />} />
+                </Route>
+                <Route element={<RequireAuth permission="pointage.scan" />}>
+                    <Route path="/pointage/borne" element={<WallKiosk />} />
+                    <Route path="/badge" element={<BadgeLink />} />
                 </Route>
 
                 <Route element={<DashboardLayout />}>
@@ -88,6 +116,21 @@ export default function App() {
                         <Route path="/personnel/import" element={<ImportData />} />
                         <Route path="/personnel/:id/modifier" element={<EmployeeForm />} />
                     </Route>
+                    <Route element={<RequireAuth permission="paie.settings" />}>
+                        <Route path="/paie/parametres/rubriques" element={<PayItemSettings />} />
+                        <Route path="/paie/parametres/taux" element={<PayTaxSettings />} />
+                    </Route>
+                    <Route element={<RequireAuth permission="paie.manage" />}>
+                        <Route path="/paie/employes" element={<PayEmployeeList />} />
+                        <Route path="/paie/dossier/:id" element={<PayDossierForm />} />
+                        <Route path="/paie/periodes" element={<PayPeriodList />} />
+                        <Route path="/paie/periodes/:id" element={<PayPeriodDetail />} />
+                        <Route path="/paie/periodes/:id/charges" element={<PayChargesManager />} />
+                        <Route path="/paie/periodes/:id/variables" element={<PayVariablesForm />} />
+                        <Route path="/paie/periodes/:id/etats" element={<PayDeclarationsPage />} />
+                        <Route path="/paie/bulletins/:id" element={<PayslipDetail />} />
+                    </Route>
+                    <Route path="/paie/bulletins/:id" element={<PayslipDetail />} />
                     <Route element={<RequireAuth permission="leave_settings.manage" />}>
                         <Route path="/parametres/conges" element={<LeaveTypeSettings />} />
                         <Route path="/parametres/jours-feries" element={<PublicHolidaySettings />} />
@@ -134,6 +177,24 @@ export default function App() {
                     </Route>
                     <Route element={<RequireAuth permission="pharma.cmm" />}>
                         <Route path="/pharmacie/cmm" element={<Cmm />} />
+                    </Route>
+                    <Route element={<RequireAuth permission="pointage.scan" />}>
+                        <Route path="/pointage/accueil" element={<ScanStation />} />
+                    </Route>
+                    <Route element={<RequireAuth permission="pointage.jour" />}>
+                        <Route path="/pointage/presences" element={<DailyAttendance />} />
+                    </Route>
+                    <Route element={<RequireAuth permission="pointage.rapports" />}>
+                        <Route path="/pointage" element={<SecurityDashboard />} />
+                        <Route path="/pointage/rapports" element={<AttendanceReports />} />
+                        <Route path="/pointage/presences/:id" element={<EmployeeAttendance />} />
+                    </Route>
+                    <Route path="/pointage/heures-sup" element={<OvertimeApprovals />} />
+                    <Route element={<RequireAuth permission="pointage.badges" />}>
+                        <Route path="/pointage/badges" element={<Badges />} />
+                    </Route>
+                    <Route element={<RequireAuth permission="pointage.horaires" />}>
+                        <Route path="/pointage/horaires" element={<WorkSchedules />} />
                     </Route>
                     <Route element={<RequireAuth permission="audit_logs.view" />}>
                         <Route path="/admin/journal" element={<AuditLogList />} />

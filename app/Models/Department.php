@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'manager_employee_id'])]
+#[Fillable(['code', 'name', 'color', 'manager_employee_id'])]
 class Department extends Model
 {
     /** @use HasFactory<DepartmentFactory> */

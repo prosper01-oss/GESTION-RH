@@ -59,6 +59,10 @@ Le menu **Tableau de bord RH** affiche les indicateurs du jour : personnel actif
 
 Le rapport des absences se règle par période (raccourcis « Ce mois-ci », « Cette année »…), par service et par type. Il s'exporte en **PDF** ou en **Excel**. L'effectif par service s'exporte aussi. Chaque export est enregistré dans le journal d'audit.
 
+### Présence et pointage
+
+Les menus **Présence journalière** et **Rapports de présence** (section **Sécurité**) donnent les retards, les absences, les heures travaillées et l'état des badges, avec exports PDF et Excel. Seul l'Admin de sécurité corrige les pointages : voir son [guide](ADMIN-SECURITE.md). Pour que les badges soient complets, ajoutez la **photo** de chaque agent dans sa fiche et choisissez une **couleur** pour chaque service.
+
 ## Suppléance
 
 En cas d'absence, désignez un suppléant RH dans le menu **Suppléances**. Pendant la période choisie, il contrôle les demandes à votre place. Il ne peut pas traiter vos propres demandes.

@@ -4,7 +4,7 @@ Ce guide explique comment demander un congé, une permission ou un billet de sor
 
 ## Se connecter
 
-1. Ouvrez l'adresse de l'application que vous ont donnée les RH, par exemple `https://rh.omit.local`.
+1. Ouvrez l'adresse de l'application que vous ont donnée les RH, par exemple `https://gestion.omit.mg`.
 2. Saisissez votre adresse email et le mot de passe provisoire reçu.
 3. À la première connexion, choisissez un nouveau mot de passe : au moins 10 caractères, avec des lettres et des chiffres.
 
@@ -50,6 +50,18 @@ Vous pouvez envoyer la demande sans attendre le certificat. Ajoutez-le ensuite d
 ## Billet de sortie : 2 heures au plus, validé par votre chef
 
 Une sortie pendant les heures de service dure **2 heures au plus**. Elle est validée par le **responsable de votre service** ; s'il n'y en a pas, ou si vous êtes vous-même le responsable, par le Médecin-Chef. Une fois validée, la sortie est autorisée : le billet est téléchargeable, et votre départ et votre retour sont enregistrés par les RH ou votre responsable.
+
+## Pointage par badge
+
+Présentez le **QR code de votre badge** au lecteur du poste d'accueil à chaque arrivée et à chaque départ : 4 fois par jour en horaire standard (08h00, 12h00, 15h00, 17h30), 2 fois au laboratoire (07h00, 15h00). Vérifiez que l'écran passe au vert.
+
+**Avec votre téléphone** : vous pouvez aussi scanner le QR code affiché sur l'écran mural du poste d'accueil, s'il est installé. Ouvrez l'appareil photo, visez le QR code, touchez le lien, puis connectez-vous si l'application le demande. L'écran du téléphone passe au vert avec votre nom et l'heure. Le QR code change toutes les 30 secondes : une photo du QR ne permet pas de pointer plus tard.
+
+- **Badge oublié** : l'agent d'accueil vous pointe manuellement après vérification de votre identité.
+- **Badge perdu ou volé** : prévenez tout de suite l'Admin de sécurité. Il désactive l'ancien badge et vous en remet un nouveau.
+- Un congé ou une permission **approuvés** vous évitent d'être compté absent.
+
+**Responsable de service** : vous validez les heures supplémentaires des agents de votre service dans le menu **Heures supplémentaires**.
 
 ## Suivre une demande
 

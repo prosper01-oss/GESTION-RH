@@ -7,7 +7,7 @@ import Field from '../../components/Field';
 import { useAuth } from '../../hooks/useAuth';
 import api, { errorMessage, validationErrors } from '../../services/api';
 
-const emptyForm = { code: '', name: '', manager: null };
+const emptyForm = { code: '', name: '', color: '#64748b', manager: null };
 
 export default function DepartmentList() {
     const { can } = useAuth();
@@ -29,7 +29,7 @@ export default function DepartmentList() {
 
     function startEdit(department) {
         setEditingId(department.id);
-        setForm({ code: department.code, name: department.name, manager: department.manager ?? null });
+        setForm({ code: department.code, name: department.name, color: department.color ?? '#64748b', manager: department.manager ?? null });
         setErrors({});
     }
 
@@ -44,7 +44,7 @@ export default function DepartmentList() {
         setSubmitting(true);
         setErrors({});
         setMessage('');
-        const payload = { code: form.code, name: form.name, manager_employee_id: form.manager?.id ?? null };
+        const payload = { code: form.code, name: form.name, color: form.color, manager_employee_id: form.manager?.id ?? null };
 
         try {
             if (editingId) {
@@ -78,6 +78,9 @@ export default function DepartmentList() {
                     </div>
                     <div className="flex-1">
                         <Field label="Nom du service" name="name" required value={form.name} onChange={update} error={errors.name} />
+                    </div>
+                    <div className="sm:w-24">
+                        <Field label="Couleur du badge" name="color" type="color" value={form.color} onChange={update} error={errors.color} />
                     </div>
                     <div className="flex-1">
                         <EmployeePicker label="Responsable (valide les sorties)" required={false} value={form.manager} onChange={(manager) => setForm({ ...form, manager })} error={errors.manager_employee_id} />
@@ -117,7 +120,12 @@ export default function DepartmentList() {
                         {departments.map((department) => (
                             <tr key={department.id}>
                                 <td className="px-4 py-3 font-mono text-xs">{department.code}</td>
-                                <td className="px-4 py-3 font-medium">{department.name}</td>
+                                <td className="px-4 py-3 font-medium">
+                                    <span className="inline-flex items-center gap-2">
+                                        {department.color && <span className="h-3 w-3 rounded-full ring-1 ring-black/10" style={{ background: department.color }} aria-hidden="true" />}
+                                        {department.name}
+                                    </span>
+                                </td>
                                 <td className="px-4 py-3">{department.manager ? `${department.manager.prenom} ${department.manager.nom}` : '—'}</td>
                                 <td className="px-4 py-3 text-right">{department.employees_count}</td>
                                 {canManage && (

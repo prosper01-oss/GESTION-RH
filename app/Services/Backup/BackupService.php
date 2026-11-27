@@ -28,7 +28,7 @@ class BackupService
         try {
             $connection = config('database.default');
             $this->dumpDatabase($connection, $work);
-            File::copyDirectory(storage_path('app/private'), "{$work}/files");
+            $this->copyPrivateFiles(storage_path('app/private'), "{$work}/files");
             File::put("{$work}/manifest.json", json_encode([
                 'created_at' => now()->toIso8601String(),
                 'app' => config('app.name'),
@@ -118,12 +118,62 @@ class BackupService
         match ($config['driver']) {
             'sqlite' => DB::connection($connection)->statement('VACUUM INTO ?', ["{$work}/database.sqlite"]),
             'mysql', 'mariadb' => $this->run([
-                'mysqldump', '--single-transaction', '--routines', '--no-tablespaces', '--default-character-set=utf8mb4',
+                $this->mysqldumpBin(),
+                '--single-transaction', '--routines', '--no-tablespaces', '--default-character-set=utf8mb4',
                 '-h', $config['host'], '-P', (string) $config['port'], '-u', $config['username'],
                 "--result-file={$work}/database.sql", $config['database'],
-            ], 'Export de la base MySQL', ['MYSQL_PWD' => (string) $config['password']]),
+            ], 'Export de la base MySQL', [
+                'MYSQL_PWD'      => (string) $config['password'],
+                'LD_LIBRARY_PATH' => '',   // évite le conflit avec les libs XAMPP
+            ]),
             default => throw new RuntimeException("Pilote de base non pris en charge : {$config['driver']}"),
         };
+    }
+
+    /**
+     * Copie récursive tolérante aux permissions : ignore les fichiers illisibles.
+     */
+    private function copyPrivateFiles(string $source, string $destination): void
+    {
+        File::ensureDirectoryExists($destination, 0700);
+
+        foreach (File::allFiles($source) as $file) {
+            $relative = $file->getRelativePathname();
+            $target   = $destination . '/' . $relative;
+
+            if (! is_readable($file->getRealPath())) {
+                continue; // ignore sans planter
+            }
+
+            File::ensureDirectoryExists(dirname($target), 0700);
+            File::copy($file->getRealPath(), $target);
+        }
+    }
+
+    private function mysqldumpBin(): string
+    {
+        if ($bin = env('OMIT_MYSQLDUMP_BIN')) {
+            return $bin;
+        }
+        foreach (['/opt/lampp/bin/mysqldump', '/usr/bin/mysqldump', 'mysqldump'] as $candidate) {
+            if ($candidate === 'mysqldump' || file_exists($candidate)) {
+                return $candidate;
+            }
+        }
+        return 'mysqldump';
+    }
+
+    private function mysqlBin(): string
+    {
+        if ($bin = env('OMIT_MYSQL_BIN')) {
+            return $bin;
+        }
+        foreach (['/opt/lampp/bin/mysql', '/usr/bin/mysql', 'mysql'] as $candidate) {
+            if ($candidate === 'mysql' || file_exists($candidate)) {
+                return $candidate;
+            }
+        }
+        return 'mysql';
     }
 
     private function restoreDatabase(string $connection, string $work): void
@@ -144,10 +194,14 @@ class BackupService
             throw new RuntimeException("L'archive ne contient pas d'export MySQL.");
         }
 
-        $result = Process::env(['MYSQL_PWD' => (string) $config['password']])
+        // Pour la restauration, on peut utiliser un utilisateur plus privilégié (OMIT_RESTORE_DB_USER/PASSWORD).
+        $restoreUser = env('OMIT_RESTORE_DB_USER', $config['username']);
+        $restorePwd  = env('OMIT_RESTORE_DB_PASSWORD', $config['password']);
+
+        $result = Process::env(['MYSQL_PWD' => (string) $restorePwd, 'LD_LIBRARY_PATH' => ''])
             ->input(File::get("{$work}/database.sql"))
             ->timeout(3600)
-            ->run(['mysql', '-h', $config['host'], '-P', (string) $config['port'], '-u', $config['username'], $config['database']]);
+            ->run([$this->mysqlBin(), '-h', $config['host'], '-P', (string) $config['port'], '-u', $restoreUser, $config['database']]);
 
         if ($result->failed()) {
             throw new RuntimeException('Restauration MySQL échouée : '.$result->errorOutput());

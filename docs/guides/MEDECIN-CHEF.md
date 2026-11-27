@@ -25,6 +25,10 @@ Vous êtes prévenu de chaque nouvelle demande à décider par une alerte, un em
 
 Les billets de sortie (2 heures au plus) sont validés par le **responsable du service** de l'agent. Ils vous reviennent seulement quand le service n'a pas de responsable, ou quand c'est le responsable lui-même qui sort (règle R7). Ils apparaissent dans **À traiter**, onglet **Sorties à valider** : **Approuver**, **Refuser** ou **Renvoyer à l'agent pour correction**. Une fois approuvée, la sortie est autorisée, sans passer par les RH, qui sont simplement informées.
 
+## Heures supplémentaires à valider
+
+Les heures supplémentaires constatées au pointage sont validées par le responsable du service de l'agent. Elles vous reviennent seulement quand le service n'a pas de responsable. Menu **Heures supplémentaires** : **Valider** ou **Refuser**.
+
 ## Suppléance pendant vos absences
 
 1. Menu **Suppléances**.
@@ -39,3 +43,5 @@ Vous faites vos demandes comme tout agent : voir le [guide de l'agent](AGENT.md)
 ## Rapports
 
 Le menu **Tableau de bord RH** vous donne accès aux indicateurs et au rapport des absences, avec exports PDF et Excel.
+
+Les menus **Tableau de bord sécurité**, **Présence journalière** et **Rapports de présence** (section **Sécurité**) montrent les présences, les retards et les absences issus du pointage par badge : voir le [guide de l'Admin de sécurité](ADMIN-SECURITE.md#rapports).

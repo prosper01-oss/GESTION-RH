@@ -43,7 +43,7 @@ class CaisseSessionController extends Controller
 
     public function ouvrir(Request $request): JsonResponse
     {
-        $validated = $request->validate(['fond_de_caisse' => ['required', 'numeric', 'min:0']]);
+        $validated = $request->validate(['fond_de_caisse' => ['required', 'numeric', 'min:0', 'max:9999999999']]);
 
         if ($this->sessionOuverte()) {
             return $this->echec('Une caisse est déjà ouverte pour cet utilisateur.', 409);
@@ -62,7 +62,7 @@ class CaisseSessionController extends Controller
     public function fermer(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'montant_reel' => ['required', 'numeric', 'min:0'],
+            'montant_reel' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'observations' => ['nullable', 'string', 'max:255'],
         ]);
 

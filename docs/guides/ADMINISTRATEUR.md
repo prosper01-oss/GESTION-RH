@@ -19,6 +19,8 @@ L'administrateur gère la partie technique, mais **n'a pas accès aux données d
 | Ressources Humaines | Les agents du service RH (en plus de « Personnel ») |
 | Médecin-Chef | Le Médecin-Chef (en plus de « Personnel ») |
 | Administrateur | L'administrateur informatique |
+| Admin de sécurité | Le responsable de la sécurité : badges, horaires, corrections de pointage (voir son [guide](ADMIN-SECURITE.md)) |
+| Agent de sécurité | Les agents du poste d'accueil : scan et saisie manuelle (voir leur [guide](AGENT-ACCUEIL.md)) |
 
 Le responsable d'un service n'a pas de rôle particulier : un simple compte « Personnel » suffit. Ce sont les RH qui le désignent dans l'écran **Services**, et il voit alors l'onglet « Sorties à valider ».
 

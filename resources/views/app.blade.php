@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ config('app.name') }}</title>
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             // Applique le thème avant l'affichage pour éviter un flash clair.
             (function () {
                 var choice = 'system';

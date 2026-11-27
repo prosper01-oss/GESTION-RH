@@ -141,6 +141,31 @@ class OrdreSoinsControllerTest extends TestCase
         $this->actingAs($this->dentiste)->deleteJson("/api/v1/pharma/ordres-soins/{$paye->id}")->assertUnprocessable();
     }
 
+    public function test_removing_one_line_of_the_soins_removes_the_whole_order_so_it_cannot_be_half_paid(): void
+    {
+        $ordre = $this->ordre();
+        $this->actingAs($this->caissier)->postJson("/api/v1/pharma/caisse/ordres-soins/{$ordre->id}/panier")->assertCreated();
+        $ligne = Panier::firstOrFail();
+
+        $this->actingAs($this->caissier)->deleteJson("/api/v1/pharma/caisse/panier/{$ligne->id}")->assertOk();
+
+        $this->assertSame(0, Panier::count());
+        $this->assertSame('en_attente', $ordre->fresh()->statut);
+    }
+
+    public function test_soins_forgotten_in_a_basket_go_back_to_the_cash_desk_queue(): void
+    {
+        $ordre = $this->ordre();
+        $this->actingAs($this->caissier)->postJson("/api/v1/pharma/caisse/ordres-soins/{$ordre->id}/panier")->assertCreated();
+        $this->actingAs($this->userWithRole(RoleName::Caissier))->getJson('/api/v1/pharma/caisse/ordres-soins')->assertJsonPath('data.0.dans_un_autre_panier', true);
+
+        $this->travel(config('pharma.panier_expiration_minutes') + 1)->minutes();
+        $this->artisan('omit:pharma-purger-paniers')->assertSuccessful();
+
+        $this->assertSame(0, Panier::count());
+        $this->actingAs($this->userWithRole(RoleName::Caissier))->getJson('/api/v1/pharma/caisse/ordres-soins')->assertJsonPath('data.0.dans_un_autre_panier', false);
+    }
+
     private function ordre(): OrdreSoins
     {
         $ordre = OrdreSoins::create(['consultation_id' => $this->consultation->id, 'user_id' => $this->dentiste->id, 'statut' => 'en_attente']);

@@ -22,6 +22,7 @@ class DepartmentResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'name' => $this->name,
+            'color' => $this->color,
             'manager_employee_id' => $this->manager_employee_id,
             'manager' => $this->whenLoaded('manager', fn () => [
                 'id' => $this->manager->id,

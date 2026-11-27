@@ -14,6 +14,11 @@ const navigation = [
     { to: '/sorties', label: 'Sorties', permission: 'requests.review' },
     { to: '/rh/demandes', label: 'Demandes RH', permission: 'requests.review' },
     { to: '/rapports', label: 'Tableau de bord RH', permission: 'reports.view' },
+    { section: 'Paie' },
+    { to: '/paie/employes', label: 'Salaires du personnel', permission: 'paie.manage' },
+    { to: '/paie/periodes', label: 'Périodes de paie', permission: 'paie.manage' },
+    { to: '/paie/parametres/rubriques', label: 'Rubriques de paie', permission: 'paie.settings' },
+    { to: '/paie/parametres/taux', label: 'Taux légaux & IRSA', permission: 'paie.settings' },
     { to: '/suppleances', label: 'Suppléances', anyRole: ['medecin_chef', 'rh'], orDelegate: true },
     { to: '/personnel', label: 'Personnel', permission: 'employees.view' },
     { to: '/services', label: 'Services' },
@@ -23,6 +28,15 @@ const navigation = [
     { to: '/admin/comptes', label: 'Comptes', permission: 'users.manage' },
     { to: '/admin/journal', label: "Journal d'audit", permission: 'audit_logs.view' },
     { to: '/admin/sauvegardes', label: 'Sauvegardes', permission: 'backups.manage' },
+    { section: 'Sécurité' },
+    { to: '/pointage', label: 'Tableau de bord sécurité', end: true, permission: 'pointage.rapports' },
+    { to: '/pointage/accueil', label: "Poste d'accueil", permission: 'pointage.scan' },
+    { to: '/pointage/borne', label: 'QR mural', permission: 'pointage.scan' },
+    { to: '/pointage/presences', label: 'Présence journalière', permission: 'pointage.jour' },
+    { to: '/pointage/rapports', label: 'Rapports de présence', permission: 'pointage.rapports' },
+    { to: '/pointage/heures-sup', label: 'Heures supplémentaires', exitApproverOnly: true },
+    { to: '/pointage/badges', label: 'Badges', permission: 'pointage.badges' },
+    { to: '/pointage/horaires', label: "Profils d'horaire", permission: 'pointage.horaires' },
     { section: 'Pharmacie' },
     { to: '/pharmacie', label: 'Tableau de bord', end: true, permission: 'pharma.dashboard' },
     { to: '/pharmacie/consultations', label: 'Mes patients', permission: 'pharma.consultations' },
@@ -60,6 +74,7 @@ export default function DashboardLayout() {
             (!item.permission || can(item.permission)) &&
             (!item.anyPermission || item.anyPermission.some((permission) => can(permission)) || (item.orExitApprover && user.approves_exits)) &&
             (!item.employeeOnly || user.employee_id) &&
+            (!item.exitApproverOnly || user.approves_exits) &&
             (!item.anyRole || item.anyRole.some((role) => user.roles.includes(role)) || (item.orDelegate && (can('requests.review') || can('requests.decide')))),
     );
     // Un intitulé de section n'est affiché que s'il reste au moins un lien accessible dessous.

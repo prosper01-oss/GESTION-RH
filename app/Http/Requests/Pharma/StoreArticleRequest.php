@@ -18,10 +18,10 @@ class StoreArticleRequest extends FormRequest
     {
         return [
             'designation' => ['required', 'string', 'max:255'],
-            'presentation' => ['required', 'integer', 'min:1'],
+            'presentation' => ['required', 'integer', 'min:1', 'max:100000'],
             'unite' => ['required', 'integer', 'exists:pharma_unites,id'],
-            'seuil' => ['required', 'integer', 'min:1', 'gte:presentation'],
-            'qte_max' => ['nullable', 'integer', 'min:1'],
+            'seuil' => ['required', 'integer', 'min:1', 'max:10000000', 'gte:presentation'],
+            'qte_max' => ['nullable', 'integer', 'min:1', 'max:10000000'],
             'statut' => ['sometimes', 'integer', 'in:0,1'],
         ];
     }
