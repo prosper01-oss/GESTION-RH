@@ -33,7 +33,7 @@ class VenteController extends Controller
     {
         $validated = $request->validate([
             'client' => ['required', 'string', 'max:255'],
-            'montant_paye' => ['required', 'numeric', 'min:0'],
+            'montant_paye' => ['required', 'numeric', 'min:0', 'max:9999999999'],
         ]);
 
         return DB::transaction(function () use ($validated): JsonResponse {

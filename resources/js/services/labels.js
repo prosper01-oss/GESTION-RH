@@ -3,10 +3,13 @@ export const roleLabels = {
     rh: 'Ressources Humaines',
     medecin_chef: 'Médecin-Chef',
     admin: 'Administrateur',
+    responsable_paie: 'Responsable Paie',
     pharmacien: 'Pharmacien',
     caissier: 'Caissier',
     medecin: 'Médecin',
     dentiste: 'Dentiste',
+    admin_securite: 'Admin de sécurité',
+    agent_securite: 'Agent de sécurité',
 };
 
 export const sexeLabels = {

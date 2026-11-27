@@ -15,7 +15,7 @@ export default function RequireAuth({ permission }) {
     }
 
     if (!user) {
-        return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+        return <Navigate to="/connexion" replace state={{ from: location.pathname + location.search + location.hash }} />;
     }
 
     if (user.must_change_password && location.pathname !== '/mot-de-passe') {

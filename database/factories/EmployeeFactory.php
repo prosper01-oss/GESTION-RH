@@ -8,6 +8,7 @@ use App\Enums\Sexe;
 use App\Enums\SituationFamiliale;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\PayDossier;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -47,5 +48,13 @@ class EmployeeFactory extends Factory
         return $this->state(fn (array $attributes): array => [
             'status' => EmployeeStatus::Inactif,
         ]);
+    }
+
+    public function withPayDossier(int $salaire = 500000, int $nbPersonnesCharge = 0): static
+    {
+        return $this->has(
+            PayDossier::factory()->withSalary($salaire)->withCharges($nbPersonnesCharge),
+            'payDossier'
+        );
     }
 }

@@ -20,7 +20,7 @@ class StoreEntreeDetailRequest extends FormRequest
     {
         return [
             'article_id' => ['required', 'integer', 'exists:pharma_articles,id'],
-            'qte_entree' => ['required', 'integer', 'min:1'],
+            'qte_entree' => ['required', 'integer', 'min:1', 'max:1000000'],
             'prix_achat_boite' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'date_peremption' => ['nullable', 'date'],
         ];

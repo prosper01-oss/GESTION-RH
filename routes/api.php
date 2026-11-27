@@ -28,8 +28,20 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MyNotificationController;
 use App\Http\Controllers\Api\MyPasswordController;
 use App\Http\Controllers\Api\MySignatureController;
+use App\Http\Controllers\Api\Paie\PayConfigController;
+use App\Http\Controllers\Api\Paie\PayDeclarationController;
+use App\Http\Controllers\Api\Paie\PayDossierController;
+use App\Http\Controllers\Api\Paie\PayIrsaBracketController;
+use App\Http\Controllers\Api\Paie\PayItemController;
+use App\Http\Controllers\Api\Paie\PayJournalController;
+use App\Http\Controllers\Api\Paie\PayPeriodController;
+use App\Http\Controllers\Api\Paie\PayslipController;
+use App\Http\Controllers\Api\Paie\PayslipDocumentController;
+use App\Http\Controllers\Api\Paie\PayVariableController;
+use App\Http\Controllers\Api\Paie\PayVirementController;
 use App\Http\Controllers\Api\PermissionQuotaController;
 use App\Http\Controllers\Api\PermissionRequestController;
+use App\Http\Controllers\Api\Pointage\KioskController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RequestAttachmentController;
 use App\Http\Controllers\Api\RequestController;
@@ -48,6 +60,9 @@ Route::bind('employeeRequest', fn (string $value) => EmployeeRequest::findOrFail
 Route::get('/health', fn () => response()->json(['status' => 'ok']))->name('health');
 
 Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:login')->name('login');
+
+// QR mural lu par le téléphone d'un agent pas encore connecté : ticket de quelques minutes pour pointer après connexion.
+Route::get('/pointage/kiosk/claim', [KioskController::class, 'claim'])->middleware('throttle:pointage-scan')->name('pointage.kiosk.claim');
 
 Route::middleware(['auth:sanctum', EnsureAccountIsUsable::class])->group(function () {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
@@ -146,7 +161,48 @@ Route::middleware(['auth:sanctum', EnsureAccountIsUsable::class])->group(functio
         Route::apiResource('permission-types', PermissionTypeController::class)->only(['index', 'store', 'update']);
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [BackupController::class, 'store'])->middleware('throttle:3,10')->name('backups.store');
+        Route::get('/backups/{name}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups/{name}/restore', [BackupController::class, 'restore'])->middleware('throttle:10,5')->name('backups.restore');
+        Route::delete('/backups/{name}', [BackupController::class, 'destroy'])->name('backups.destroy');
     });
 
     Route::prefix('pharma')->name('pharma.')->group(base_path('routes/pharma.php'));
+
+    Route::prefix('pointage')->name('pointage.')->group(base_path('routes/pointage.php'));
+
+    Route::prefix('paie')->name('paie.')->group(function () {
+        Route::get('/items', [PayItemController::class, 'index'])->name('items.index');
+        Route::post('/items', [PayItemController::class, 'store'])->name('items.store');
+        Route::put('/items/{pay_item}', [PayItemController::class, 'update'])->name('items.update');
+
+        Route::get('/configs', [PayConfigController::class, 'index'])->name('configs.index');
+        Route::post('/configs', [PayConfigController::class, 'store'])->name('configs.store');
+
+        Route::get('/irsa-brackets', [PayIrsaBracketController::class, 'index'])->name('irsa-brackets.index');
+        Route::post('/irsa-brackets', [PayIrsaBracketController::class, 'store'])->name('irsa-brackets.store');
+
+        Route::get('/employees', [PayDossierController::class, 'index'])->name('dossier.employees');
+        Route::get('/employees/{employee}/dossier', [PayDossierController::class, 'show'])->name('dossier.show');
+        Route::put('/employees/{employee}/dossier', [PayDossierController::class, 'upsert'])->name('dossier.upsert');
+
+        Route::get('/periods', [PayPeriodController::class, 'index'])->name('periods.index');
+        Route::post('/periods', [PayPeriodController::class, 'store'])->name('periods.store');
+        Route::get('/periods/{payPeriod}', [PayPeriodController::class, 'show'])->name('periods.show');
+        Route::post('/periods/{payPeriod}/calculate', [PayPeriodController::class, 'calculate'])->name('periods.calculate');
+        Route::post('/periods/{payPeriod}/validate', [PayPeriodController::class, 'validate'])->name('periods.validate');
+        Route::post('/periods/{payPeriod}/close', [PayPeriodController::class, 'close'])->name('periods.close');
+
+        Route::get('/periods/{payPeriod}/charges', [PayPeriodController::class, 'charges'])->name('periods.charges');
+        Route::get('/periods/{payPeriod}/variables', [PayVariableController::class, 'index'])->name('periods.variables.index');
+        Route::post('/periods/{payPeriod}/variables', [PayVariableController::class, 'store'])->name('periods.variables.store');
+        Route::delete('/periods/{payPeriod}/variables/{payVariable}', [PayVariableController::class, 'destroy'])->name('periods.variables.destroy');
+
+        Route::get('/periods/{payPeriod}/journal', [PayJournalController::class, 'export'])->name('periods.journal');
+        Route::get('/periods/{payPeriod}/declarations/{type}', [PayDeclarationController::class, 'export'])->name('periods.declarations');
+        Route::get('/periods/{payPeriod}/virements', [PayVirementController::class, 'export'])->name('periods.virements');
+
+        Route::get('/me/payslips', [PayslipController::class, 'mine'])->name('me.payslips');
+        Route::get('/payslips/{payslip}', [PayslipController::class, 'show'])->name('payslips.show');
+        Route::get('/payslips/{payslip}/pdf', [PayslipDocumentController::class, 'download'])->name('payslips.pdf');
+    });
 });

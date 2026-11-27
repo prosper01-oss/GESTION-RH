@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             LeaveSettingsSeeder::class,
             PharmaReferenceSeeder::class,
+            PaySettingsSeeder::class,
         ]);
     }
 }

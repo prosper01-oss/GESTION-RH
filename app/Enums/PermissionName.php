@@ -29,6 +29,16 @@ enum PermissionName: string
     case PharmaCaisse = 'pharma.caisse';
     case PharmaHistorique = 'pharma.historique';
     case PharmaConsultations = 'pharma.consultations';
+    case ViewPayslips = 'paie.view';
+    case ManagePayroll = 'paie.manage';
+    case ValidatePayroll = 'paie.validate';
+    case ManagePaySettings = 'paie.settings';
+    case ManageBadges = 'pointage.badges';
+    case ManageWorkSchedules = 'pointage.horaires';
+    case RecordAttendance = 'pointage.scan';
+    case CorrectAttendance = 'pointage.corriger';
+    case ViewDailyAttendance = 'pointage.jour';
+    case ViewAttendanceReports = 'pointage.rapports';
 
     public function description(): string
     {
@@ -58,6 +68,16 @@ enum PermissionName: string
             self::PharmaCaisse => 'Pharmacie : tenir la caisse (sessions, paniers, ventes)',
             self::PharmaHistorique => "Pharmacie : consulter l'historique des ventes",
             self::PharmaConsultations => 'Pharmacie : recevoir les patients adressés par la caisse (médecin, dentiste)',
+            self::ViewPayslips => 'Paie : consulter ses propres bulletins de paie',
+            self::ManagePayroll => 'Paie : saisir les éléments variables, calculer et éditer les bulletins',
+            self::ValidatePayroll => 'Paie : valider la masse salariale mensuelle',
+            self::ManagePaySettings => 'Paie : paramétrer les rubriques et les taux légaux',
+            self::ManageBadges => 'Pointage : créer, imprimer et désactiver les badges du personnel',
+            self::ManageWorkSchedules => "Pointage : paramétrer les profils d'horaire et les affecter aux agents",
+            self::RecordAttendance => "Pointage : scanner les badges et saisir un pointage manuel (poste d'accueil)",
+            self::CorrectAttendance => 'Pointage : corriger un pointage, avec motif',
+            self::ViewDailyAttendance => 'Pointage : consulter la présence du jour',
+            self::ViewAttendanceReports => 'Pointage : consulter et exporter les rapports de présence',
         };
     }
 

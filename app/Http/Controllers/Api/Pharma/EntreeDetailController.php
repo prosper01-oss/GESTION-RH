@@ -260,7 +260,7 @@ class EntreeDetailController extends Controller
     {
         abort_unless($entreeIndex->etat, 404);
 
-        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls']]);
+        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls', 'max:5120']]);
 
         try {
             $import = new EntreeDetailImport($entreeIndex->id);

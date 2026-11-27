@@ -27,6 +27,7 @@ class StoreDepartmentRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:20', Rule::unique('departments', 'code')->ignore($this->route('department'))],
             'name' => ['required', 'string', 'max:255', Rule::unique('departments', 'name')->ignore($this->route('department'))],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'manager_employee_id' => ['nullable', 'integer', Rule::exists('employees', 'id')],
         ];
     }

@@ -2,7 +2,7 @@
 
 Ce guide installe l'application de gestion du personnel de l'OMIT sur le serveur local de l'OMIT. Il s'adresse à l'administrateur informatique. Comptez une demi-journée.
 
-Les exemples utilisent `/var/www/omit-gestion-personnel` comme dossier et `rh.omit.local` comme adresse. Remplacez-les par vos valeurs.
+Les exemples utilisent `/var/www/omit-gestion-personnel` comme dossier et `gestion.omit.mg` comme adresse.
 
 > **À exécuter uniquement sur le serveur de production, dans une copie neuve du code.** Ne lancez pas ces commandes dans le dossier de développement :
 >
@@ -51,14 +51,14 @@ Dans `.env`, renseignez au minimum :
 |---|---|
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` (impératif : sinon les erreurs affichent des données internes) |
-| `APP_URL` | `https://rh.omit.local` |
+| `APP_URL` | `https://gestion.omit.mg` |
 | `APP_TIMEZONE` | `Indian/Antananarivo` |
 | `DB_CONNECTION` | `mysql` |
 | `DB_DATABASE`, `DB_USERNAME` | `omit_gestion_personnel`, `omit_app` |
 | `DB_PASSWORD` | entre guillemets, 20 caractères ou plus, avec majuscules, minuscules, chiffres et au moins un caractère spécial parmi `-_.!@%*` (politique de mots de passe de MySQL) |
 | `SESSION_LIFETIME` | durée d'inactivité avant déconnexion, en minutes (30 par défaut) |
 | `SESSION_SECURE_COOKIE` | `true` |
-| `SANCTUM_STATEFUL_DOMAINS` | `rh.omit.local` |
+| `SANCTUM_STATEFUL_DOMAINS` | `gestion.omit.mg` |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | serveur SMTP de l'OMIT |
 | `MAIL_FROM_ADDRESS` | par exemple `rh@omit.mg` |
 | `OMIT_BACKUP_COPY_PATH` | dossier sur un second support (disque externe, partage réseau monté) |
@@ -111,10 +111,37 @@ sudo a2enmod rewrite ssl headers proxy_fcgi setenvif && sudo a2enconf php8.4-fpm
 sudo a2dissite 000-default && sudo a2ensite omit-rh && sudo systemctl reload apache2
 ```
 
-Le HTTPS est exigé même sur le réseau interne (section 6). Il faut aussi :
+Le HTTPS est exigé même sur le réseau interne (section 6). Il est aussi indispensable au **scan par la caméra** d'une tablette ou d'un téléphone au poste d'accueil : les navigateurs bloquent la caméra sur une adresse en `http://`.
 
-- un certificat émis par une autorité interne, ou un certificat auto-signé installé sur les postes ;
-- un nom DNS interne, `rh.omit.local`, qui pointe vers le serveur.
+### Nom de domaine sur le réseau interne
+
+`gestion.omit.mg` doit pointer vers l'adresse IP du serveur pour tous les appareils du réseau, téléphones compris. Un téléphone ne permet pas de modifier son fichier `hosts` : le nom doit être donné par le DNS du réseau.
+
+1. Réservez une **adresse IP fixe** pour le serveur dans la box ou le routeur (bail DHCP fixe).
+2. Ajoutez l'entrée DNS, au choix :
+   - dans la box ou le routeur, s'il propose des entrées DNS statiques : `gestion.omit.mg → <IP du serveur>` ;
+   - ou avec dnsmasq sur le serveur, puis déclarez le serveur comme DNS distribué par la box :
+
+     ```bash
+     echo "address=/gestion.omit.mg/<IP du serveur>" | sudo tee /etc/dnsmasq.d/omit.conf
+     sudo systemctl restart dnsmasq
+     ```
+
+     Sur Ubuntu, `systemd-resolved` occupe déjà le port 53 : mettez `DNSStubListener=no` dans `/etc/systemd/resolved.conf`, puis `sudo systemctl restart systemd-resolved`.
+3. Vérifiez depuis un poste : `nslookup gestion.omit.mg` doit renvoyer l'adresse du serveur.
+
+### Certificat
+
+`omit.mg` étant un domaine public, le plus simple est un **certificat Let's Encrypt par validation DNS**. Le serveur n'a pas besoin d'être joignable depuis Internet, et les téléphones et les postes le reconnaissent sans installation :
+
+```bash
+sudo apt install certbot
+sudo certbot certonly --manual --preferred-challenges dns -d gestion.omit.mg
+```
+
+Certbot demande d'ajouter un enregistrement TXT `_acme-challenge.gestion.omit.mg` chez le gestionnaire DNS de `omit.mg`. Le certificat dure 90 jours. En mode manuel, son renouvellement est à refaire à la main ; un plugin certbot propre à l'hébergeur DNS permet de l'automatiser. Rechargez Apache après chaque renouvellement.
+
+Sans accès au DNS public de `omit.mg`, utilisez une autorité de certification interne. Son certificat racine doit alors être installé sur chaque poste et sur chaque téléphone (Android : Paramètres → Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA).
 
 ## 7. Tâches planifiées et file d'attente
 
@@ -151,7 +178,8 @@ Par défaut, les SMS sont seulement écrits dans le journal (`storage/logs/larav
 
 ## 10. Vérifications avant l'ouverture
 
-- [ ] `https://rh.omit.local` s'ouvre depuis un poste agent, un poste RH et le poste du Médecin-Chef.
+- [ ] `https://gestion.omit.mg` s'ouvre depuis un poste agent, un poste RH et le poste du Médecin-Chef.
+- [ ] Depuis un téléphone sur le Wi-Fi de l'OMIT, `https://gestion.omit.mg` s'ouvre avec le cadenas, sans avertissement, et le bouton « Scanner avec la caméra » du Poste d'accueil fonctionne.
 - [ ] `http://` redirige vers `https://`.
 - [ ] `APP_DEBUG=false` : une adresse inexistante affiche une page d'erreur neutre.
 - [ ] `php artisan schedule:list` liste les cinq tâches ; `systemctl status omit-queue` est actif.

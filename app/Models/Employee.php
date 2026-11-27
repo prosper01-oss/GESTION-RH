@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['matricule', 'nom', 'prenom', 'cin', 'date_naissance', 'numero_cnasp', 'adresse', 'sexe', 'situation_familiale', 'department_id', 'position', 'hire_date', 'contract_type', 'phone_pro', 'email_pro'])]
+#[Fillable(['matricule', 'nom', 'prenom', 'cin', 'date_naissance', 'numero_cnasp', 'adresse', 'sexe', 'situation_familiale', 'department_id', 'work_schedule_id', 'position', 'hire_date', 'contract_type', 'phone_pro', 'email_pro'])]
 #[Hidden(['photo_path'])]
 class Employee extends Model
 {
@@ -54,6 +54,40 @@ class Employee extends Model
     }
 
     /**
+     * Profil d'horaire affecté ; à défaut, le profil par défaut s'applique.
+     *
+     * @return BelongsTo<WorkSchedule, $this>
+     */
+    public function workSchedule(): BelongsTo
+    {
+        return $this->belongsTo(WorkSchedule::class);
+    }
+
+    /**
+     * @return HasMany<Badge, $this>
+     */
+    public function badges(): HasMany
+    {
+        return $this->hasMany(Badge::class);
+    }
+
+    /**
+     * @return HasOne<Badge, $this>
+     */
+    public function activeBadge(): HasOne
+    {
+        return $this->hasOne(Badge::class)->ofMany(['id' => 'max'], fn (Builder $query) => $query->where('status', 'actif'));
+    }
+
+    /**
+     * @return HasMany<Attendance, $this>
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    /**
      * @return HasOne<User, $this>
      */
     public function user(): HasOne
@@ -67,6 +101,14 @@ class Employee extends Model
     public function leaveBalances(): HasMany
     {
         return $this->hasMany(LeaveBalance::class);
+    }
+
+    /**
+     * @return HasOne<PayDossier, $this>
+     */
+    public function payDossier(): HasOne
+    {
+        return $this->hasOne(PayDossier::class);
     }
 
     /**

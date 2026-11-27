@@ -63,6 +63,13 @@ class PanierExpiration
                 $ligne->delete();
             }
 
+            // Des soins de dentiste oubliés dans un panier retournent à la file de la caisse.
+            Panier::query()
+                ->whereNotNull('ordre_soins_id')
+                ->where('created_at', '<', now()->subMinutes($minutes))
+                ->when($userId, fn ($q) => $q->where('user_id', $userId))
+                ->delete();
+
             return $lignes->count();
         });
     }

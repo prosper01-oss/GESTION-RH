@@ -87,7 +87,7 @@ class SortieDetailController extends Controller
     {
         $validated = $request->validate([
             'entree_detail_id' => ['required', 'integer'],
-            'qte_sortie' => ['required', 'integer', 'min:1'],
+            'qte_sortie' => ['required', 'integer', 'min:1', 'max:1000000'],
         ]);
 
         return DB::transaction(function () use ($validated, $sortieIndex): JsonResponse {

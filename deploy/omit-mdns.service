@@ -1,0 +1,17 @@
+# Annonce gestion.omit.local sur le réseau local (mDNS / Avahi), pour que les postes et les téléphones
+# trouvent le serveur sans configurer de DNS. Remplacer 192.168.0.132 par l'adresse fixe du serveur.
+# À copier dans /etc/systemd/system/omit-mdns.service, puis :
+#   sudo systemctl daemon-reload && sudo systemctl enable --now omit-mdns
+
+[Unit]
+Description=OMIT Gestion du personnel - annonce mDNS de gestion.omit.local
+After=avahi-daemon.service network-online.target
+Requires=avahi-daemon.service
+
+[Service]
+ExecStart=/usr/bin/avahi-publish --address --no-reverse gestion.omit.local 192.168.0.132
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

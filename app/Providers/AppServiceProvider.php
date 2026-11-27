@@ -35,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
         // « composer run dev » lance aussi le planificateur : acquisitions, clôtures, rappels, sauvegardes.
         DevCommands::artisan('schedule:work', 'scheduler');
 
+        // Plafond général de l'API : large pour l'usage normal (caisse, files rafraîchies), bloquant pour un script abusif.
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(300)->by($request->user()?->id ?: $request->ip()));
+
+        // Poste d'accueil : un lecteur USB peut enchaîner les badges à l'arrivée du personnel, mais pas un script.
+        RateLimiter::for('pointage-scan', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
+
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(
             Str::transliterate(Str::lower($request->string('email'))).'|'.$request->ip()
         ));

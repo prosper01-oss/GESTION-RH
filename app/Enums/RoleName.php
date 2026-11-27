@@ -12,6 +12,9 @@ enum RoleName: string
     case Caissier = 'caissier';
     case Medecin = 'medecin';
     case Dentiste = 'dentiste';
+    case ResponsablePayie = 'responsable_paie';
+    case AdminSecurite = 'admin_securite';
+    case AgentSecurite = 'agent_securite';
 
     public function label(): string
     {
@@ -20,10 +23,13 @@ enum RoleName: string
             self::RessourcesHumaines => 'Ressources Humaines',
             self::MedecinChef => 'Médecin-Chef',
             self::Administrateur => 'Administrateur informatique',
+            self::ResponsablePayie => 'Responsable Paie',
             self::Pharmacien => 'Pharmacien',
             self::Caissier => 'Caissier',
             self::Medecin => 'Médecin',
             self::Dentiste => 'Dentiste',
+            self::AdminSecurite => 'Admin de sécurité',
+            self::AgentSecurite => 'Agent de sécurité',
         };
     }
 
@@ -35,7 +41,9 @@ enum RoleName: string
     public function permissions(): array
     {
         return match ($this) {
-            self::Personnel => [],
+            self::Personnel => [
+                PermissionName::ViewPayslips,
+            ],
             self::RessourcesHumaines => [
                 PermissionName::ViewEmployees,
                 PermissionName::ManageEmployees,
@@ -45,6 +53,8 @@ enum RoleName: string
                 PermissionName::AdjustLeaveBalances,
                 PermissionName::ReviewRequests,
                 PermissionName::ViewReports,
+                PermissionName::ViewDailyAttendance,
+                PermissionName::ViewAttendanceReports,
             ],
             self::MedecinChef => [
                 PermissionName::ViewEmployees,
@@ -52,6 +62,8 @@ enum RoleName: string
                 PermissionName::DecideRequests,
                 PermissionName::ViewMedicalAttachments,
                 PermissionName::ViewReports,
+                PermissionName::ViewDailyAttendance,
+                PermissionName::ViewAttendanceReports,
             ],
             self::Administrateur => [
                 PermissionName::ManageUsers,
@@ -87,6 +99,25 @@ enum RoleName: string
             ],
             self::Medecin, self::Dentiste => [
                 PermissionName::PharmaConsultations,
+            ],
+            self::ResponsablePayie => [
+                PermissionName::ViewEmployees,
+                PermissionName::ViewPayslips,
+                PermissionName::ManagePayroll,
+                PermissionName::ValidatePayroll,
+                PermissionName::ManagePaySettings,
+            ],
+            self::AdminSecurite => [
+                PermissionName::ManageBadges,
+                PermissionName::ManageWorkSchedules,
+                PermissionName::RecordAttendance,
+                PermissionName::CorrectAttendance,
+                PermissionName::ViewDailyAttendance,
+                PermissionName::ViewAttendanceReports,
+            ],
+            self::AgentSecurite => [
+                PermissionName::RecordAttendance,
+                PermissionName::ViewDailyAttendance,
             ],
         };
     }

@@ -116,7 +116,7 @@ class InventaireController extends Controller
     /** Saisie du comptage d'une ligne (écart recalculé). */
     public function updateLigne(Request $request, InventaireDetail $inventaireDetail): JsonResponse
     {
-        $validated = $request->validate(['compte' => ['required', 'integer', 'min:0']]);
+        $validated = $request->validate(['compte' => ['required', 'integer', 'min:0', 'max:10000000']]);
 
         return DB::transaction(function () use ($validated, $inventaireDetail): JsonResponse {
             $ligne = InventaireDetail::query()->lockForUpdate()->findOrFail($inventaireDetail->id);
