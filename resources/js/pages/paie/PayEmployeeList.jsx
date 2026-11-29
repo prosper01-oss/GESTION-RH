@@ -16,101 +16,170 @@ function totalIndemnites(dossier) {
 }
 
 function CongeForm({ emp, onClose }) {
-    const [balance, setBalance] = useState(null);
-    const [form, setForm]       = useState({ nb_jours: '', sens: 'credit', raison: '' });
-    const [errors, setErrors]   = useState({});
-    const [busy, setBusy]       = useState(false);
-    const [saved, setSaved]     = useState(false);
-    const inputCls = 'rounded-md border border-slate-300 bg-white px-2 py-1 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500';
+    const [data, setData]       = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [rows, setRows]       = useState({});   // key="typeId_year" → {value, reason, busy, saved, error}
 
-    useEffect(() => {
-        api.get(`/leave-balances/${emp.id}`)
-            .then(({ data }) => setBalance(data.data))
-            .catch(() => setBalance(null));
-    }, [emp.id]);
+    const inputCls = 'rounded-md border border-slate-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500';
 
-    async function handleSubmit(e) {
-        e.preventDefault();
-        setBusy(true);
-        setErrors({});
+    function load() {
+        setLoading(true);
+        api.get(`/leave-balances/${emp.id}/years`)
+            .then(({ data: res }) => setData(res.data))
+            .catch(() => setData([]))
+            .finally(() => setLoading(false));
+    }
+
+    useEffect(load, [emp.id]);
+
+    function key(typeId, year) { return `${typeId}_${year}`; }
+
+    function getRow(typeId, year) {
+        return rows[key(typeId, year)] ?? {};
+    }
+
+    function setRow(typeId, year, patch) {
+        setRows((prev) => ({
+            ...prev,
+            [key(typeId, year)]: { ...(prev[key(typeId, year)] ?? {}), ...patch },
+        }));
+    }
+
+    async function saveRow(typeId, year, currentAvailable) {
+        const row = getRow(typeId, year);
+        const newVal = parseFloat(row.value ?? currentAvailable);
+        const delta = Math.round((newVal - currentAvailable) * 2) / 2;   // arrondi 0.5
+
+        if (!delta) { setRow(typeId, year, { error: 'La valeur est identique au solde actuel.' }); return; }
+        const reason = (row.reason ?? '').trim();
+        if (reason.length < 5) { setRow(typeId, year, { error: 'Le motif doit comporter au moins 5 caractères.' }); return; }
+
+        setRow(typeId, year, { busy: true, error: null, saved: false });
         try {
-            const payload = {
-                nb_jours: parseFloat(form.nb_jours),
-                sens:     form.sens,
-                raison:   form.raison || undefined,
-            };
-            await api.post(`/leave-balances/${emp.id}/adjustments`, payload);
-            setSaved(true);
-            const { data } = await api.get(`/leave-balances/${emp.id}`);
-            setBalance(data.data);
-            setForm({ nb_jours: '', sens: 'credit', raison: '' });
+            await api.post(`/leave-balances/${emp.id}/adjustments`, {
+                leave_type_id: typeId,
+                period_year: year,
+                days: delta,
+                reason,
+            });
+            setRow(typeId, year, { busy: false, saved: true, value: undefined, reason: '' });
+            load();
         } catch (err) {
             const ve = validationErrors(err);
-            if (ve) { setErrors(ve); } else { setErrors({ _global: errorMessage(err) }); }
-        } finally {
-            setBusy(false);
+            const msg = ve ? Object.values(ve)[0] : errorMessage(err);
+            setRow(typeId, year, { busy: false, error: msg });
         }
     }
 
-    const solde = balance?.solde_actuel ?? balance?.solde ?? null;
+    // Aplatir tous les types × années en lignes de tableau
+    const lines = (data ?? []).flatMap((typeData) =>
+        (typeData.years ?? []).map((y) => ({
+            typeId: typeData.leave_type.id,
+            typeName: typeData.leave_type.name,
+            year: y.year,
+            available: y.available,
+            total: typeData.total_available,
+        }))
+    );
 
     return (
         <tr className="bg-emerald-50/60 border-t border-emerald-100">
             <td colSpan={9} className="px-4 py-4">
                 <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-slate-700">
-                            Congés — {emp.prenom} {emp.nom}
-                        </span>
-                        {solde !== null && (
-                            <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-700">
-                                Solde actuel : {solde} j
-                            </span>
-                        )}
-                        {saved && (
-                            <span className="text-xs text-emerald-600 font-medium">✓ Ajustement enregistré</span>
-                        )}
-                    </div>
+                    <span className="text-sm font-medium text-slate-700">
+                        Congés par an — {emp.prenom} {emp.nom}
+                    </span>
                     <button type="button" onClick={onClose} className="text-xs text-slate-400 hover:text-slate-600">Fermer ✕</button>
                 </div>
-                {errors._global && <p className="mb-2 text-sm text-red-600">{errors._global}</p>}
-                <form onSubmit={handleSubmit}>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">
-                                Nombre de jours <span className="text-red-500">*</span>
-                            </label>
-                            <input type="number" className={inputCls} min={0.5} step={0.5} required
-                                value={form.nb_jours}
-                                onChange={(e) => setForm((f) => ({ ...f, nb_jours: e.target.value }))} />
-                            {errors.nb_jours && <p className="mt-0.5 text-xs text-red-500">{errors.nb_jours}</p>}
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">Opération</label>
-                            <select className={inputCls} value={form.sens}
-                                onChange={(e) => setForm((f) => ({ ...f, sens: e.target.value }))}>
-                                <option value="credit">+ Créditer (ajouter des jours)</option>
-                                <option value="debit">− Débiter (retirer des jours)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">Motif</label>
-                            <input type="text" className={inputCls} placeholder="ex : report, correction…"
-                                value={form.raison}
-                                onChange={(e) => setForm((f) => ({ ...f, raison: e.target.value }))} />
-                        </div>
+
+                {loading && <p className="text-sm text-slate-500">Chargement…</p>}
+
+                {!loading && lines.length === 0 && (
+                    <p className="text-sm text-slate-500">Aucun solde de congé enregistré pour cet agent.</p>
+                )}
+
+                {!loading && lines.length > 0 && (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm border-collapse">
+                            <thead>
+                                <tr className="text-xs uppercase text-slate-500 border-b border-slate-200">
+                                    <th className="pb-1 text-left font-medium pr-4">Type de congé</th>
+                                    <th className="pb-1 text-center font-medium pr-4">Année</th>
+                                    <th className="pb-1 text-right font-medium pr-4">Solde actuel</th>
+                                    <th className="pb-1 text-center font-medium pr-4">Nouveau solde (j)</th>
+                                    <th className="pb-1 text-left font-medium pr-4">Motif <span className="text-red-500">*</span></th>
+                                    <th className="pb-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {lines.map(({ typeId, typeName, year, available }) => {
+                                    const row = getRow(typeId, year);
+                                    const inputVal = row.value !== undefined ? row.value : available;
+                                    const delta = Math.round((parseFloat(inputVal ?? available) - available) * 2) / 2;
+                                    const changed = delta !== 0;
+
+                                    return (
+                                        <tr key={`${typeId}_${year}`} className="border-b border-slate-100 last:border-0">
+                                            <td className="py-2 pr-4 font-medium text-slate-700">{typeName}</td>
+                                            <td className="py-2 pr-4 text-center">
+                                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{year}</span>
+                                            </td>
+                                            <td className="py-2 pr-4 text-right">
+                                                <span className="font-semibold text-emerald-700">{available} j</span>
+                                            </td>
+                                            <td className="py-2 pr-4 text-center">
+                                                <div className="flex items-center gap-2 justify-center">
+                                                    <input
+                                                        type="number"
+                                                        step={0.5}
+                                                        className={`${inputCls} w-20 text-center`}
+                                                        value={inputVal}
+                                                        onChange={(e) => setRow(typeId, year, { value: e.target.value, saved: false, error: null })}
+                                                    />
+                                                    {changed && (
+                                                        <span className={`text-xs font-semibold ${delta > 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                                                            {delta > 0 ? `+${delta}` : delta} j
+                                                        </span>
+                                                    )}
+                                                    {row.saved && !changed && (
+                                                        <span className="text-xs text-emerald-600 font-medium">✓</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="py-2 pr-4">
+                                                <input
+                                                    type="text"
+                                                    className={`${inputCls} w-40`}
+                                                    placeholder="Motif (min. 5 car.)"
+                                                    value={row.reason ?? ''}
+                                                    onChange={(e) => setRow(typeId, year, { reason: e.target.value, error: null })}
+                                                />
+                                                {row.error && <p className="mt-0.5 text-xs text-red-500">{row.error}</p>}
+                                            </td>
+                                            <td className="py-2">
+                                                <button
+                                                    type="button"
+                                                    disabled={row.busy || !changed}
+                                                    onClick={() => saveRow(typeId, year, available)}
+                                                    className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+                                                >
+                                                    {row.busy ? '…' : 'Enregistrer'}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     </div>
-                    <div className="mt-3 flex gap-3">
-                        <button type="submit" disabled={busy}
-                            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
-                            {busy ? 'Enregistrement…' : 'Appliquer l\'ajustement'}
-                        </button>
-                        <button type="button" onClick={onClose}
-                            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">
-                            Fermer
-                        </button>
-                    </div>
-                </form>
+                )}
+
+                <div className="mt-3">
+                    <button type="button" onClick={onClose}
+                        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">
+                        Fermer
+                    </button>
+                </div>
             </td>
         </tr>
     );
