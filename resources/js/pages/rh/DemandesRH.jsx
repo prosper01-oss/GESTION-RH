@@ -9,6 +9,7 @@ import { formatDate, requestSummary, requestTypeLabels } from '../../services/la
 const tabs = [
     { key: 'conge', label: 'Congés' },
     { key: 'permission', label: 'Permissions' },
+    { key: 'sortie', label: 'Sorties' },
 ];
 
 const statusOptions = [
@@ -24,8 +25,18 @@ const statusOptions = [
     { value: 'annulee', label: 'Annulées' },
 ];
 
+const statusOptionsSortie = [
+    { value: '', label: 'Tous les statuts' },
+    { value: 'soumise', label: 'Soumises' },
+    { value: 'a_corriger', label: 'À corriger' },
+    { value: 'approuvee', label: 'Approuvées' },
+    { value: 'terminee', label: 'Terminées' },
+    { value: 'refusee', label: 'Refusées' },
+    { value: 'annulee', label: 'Annulées' },
+];
+
 /**
- * Page RH — toutes les demandes de congé et de permission du personnel.
+ * Page RH — toutes les demandes de congé, permission et sorties du personnel.
  */
 export default function DemandesRH() {
     const [tab, setTab] = useState('conge');
@@ -66,6 +77,9 @@ export default function DemandesRH() {
                     <Link to="/rh/demandes/permission/nouveau" className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-gold-light ring-1 ring-gold/60 hover:bg-black hover:text-white">
                         + Permission
                     </Link>
+                    <Link to="/demandes/sortie/nouvelle" className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-gold-light ring-1 ring-gold/60 hover:bg-black hover:text-white">
+                        + Sortie
+                    </Link>
                 </div>
             </div>
 
@@ -75,7 +89,7 @@ export default function DemandesRH() {
                         <button
                             key={item.key}
                             type="button"
-                            onClick={() => { setTab(item.key); setPage(1); }}
+                            onClick={() => { setTab(item.key); setPage(1); setStatus(''); }}
                             className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === item.key ? 'border-sky-700 font-medium text-sky-800' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
                         >
                             {item.label}
@@ -88,7 +102,7 @@ export default function DemandesRH() {
                     onChange={(event) => { setStatus(event.target.value); setPage(1); }}
                     className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 >
-                    {statusOptions.map((opt) => (
+                    {(tab === 'sortie' ? statusOptionsSortie : statusOptions).map((opt) => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                 </select>

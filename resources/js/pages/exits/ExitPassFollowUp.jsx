@@ -17,10 +17,12 @@ export default function ExitPassFollowUp() {
     const load = useCallback(() => {
         Promise.all([
             api.get('/exit-passes', { params: { scope: 'all', status: 'approuvee' } }),
+            api.get('/exit-passes', { params: { scope: 'all', status: 'finalisee' } }),
             api.get('/exit-passes', { params: { scope: 'all', state: 'en_cours' } }),
         ])
-            .then(([finalized, inProgress]) => {
-                setReady(finalized.data.data.filter((request) => !request.exit_pass.actual_departure_at));
+            .then(([approuvee, finalisee, inProgress]) => {
+                const readyAll = [...approuvee.data.data, ...finalisee.data.data];
+                setReady(readyAll.filter((request) => !request.exit_pass.actual_departure_at));
                 setOngoing(inProgress.data.data);
             })
             .catch((err) => setError(errorMessage(err)));

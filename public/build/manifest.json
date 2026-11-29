@@ -28,7 +28,7 @@
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B5nYbxWz.css",
+    "file": "assets/app-tHdqfcdZ.css",
     "name": "app",
     "names": [
       "app.css"
@@ -44,7 +44,7 @@
     "src": "resources/images/gold-lines.svg"
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-xuAwgIH7.js",
+    "file": "assets/main-Dn5HdvAv.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true
