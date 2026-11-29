@@ -48,6 +48,7 @@ import PayslipDetail from './pages/paie/PayslipDetail';
 import PayChargesManager from './pages/paie/PayChargesManager';
 import PayDeclarationsPage from './pages/paie/PayDeclarationsPage';
 import DemandesRH from './pages/rh/DemandesRH';
+import ExitPassRHForm from './pages/rh/ExitPassRHForm';
 import PermissionRHForm from './pages/rh/PermissionRHForm';
 import AttendanceReports from './pages/pointage/AttendanceReports';
 import BadgeLink from './pages/pointage/BadgeLink';
@@ -102,6 +103,7 @@ export default function App() {
                         <Route path="/rh/demandes" element={<DemandesRH />} />
                         <Route path="/rh/demandes/conge/nouveau" element={<CongeRHForm />} />
                         <Route path="/rh/demandes/permission/nouveau" element={<PermissionRHForm />} />
+                        <Route path="/rh/demandes/sortie/nouvelle" element={<ExitPassRHForm />} />
                     </Route>
                     <Route element={<RequireAuth permission="reports.view" />}>
                         <Route path="/rapports" element={<Reports />} />

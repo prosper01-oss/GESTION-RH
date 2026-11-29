@@ -77,7 +77,7 @@ export default function DemandesRH() {
                     <Link to="/rh/demandes/permission/nouveau" className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-gold-light ring-1 ring-gold/60 hover:bg-black hover:text-white">
                         + Permission
                     </Link>
-                    <Link to="/demandes/sortie/nouvelle" className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-gold-light ring-1 ring-gold/60 hover:bg-black hover:text-white">
+                    <Link to="/rh/demandes/sortie/nouvelle" className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-gold-light ring-1 ring-gold/60 hover:bg-black hover:text-white">
                         + Sortie
                     </Link>
                 </div>

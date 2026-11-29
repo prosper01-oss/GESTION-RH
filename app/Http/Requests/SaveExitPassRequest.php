@@ -25,6 +25,7 @@ class SaveExitPassRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
             'departure_at' => ['required', 'date', 'after_or_equal:'.now()->startOfDay()->toDateTimeString()],
             'expected_return_at' => ['required', 'date', 'after:departure_at', 'before_or_equal:'.now()->addMonth()->toDateString()],
             'destination' => ['required', 'string', 'max:255'],

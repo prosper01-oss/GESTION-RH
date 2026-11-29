@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PermissionName;
 use App\Enums\RequestType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveExitPassRequest;
 use App\Http\Resources\EmployeeRequestResource;
+use App\Models\Employee;
 use App\Models\EmployeeRequest;
 use App\Services\ExitPassService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +23,18 @@ class ExitPassController extends Controller
     {
         Gate::authorize('create', EmployeeRequest::class);
 
-        $exitPass = $this->exitPasses->createDraft($request->user()->employee, $request->validated());
+        $validated = $request->validated();
+        $employeeId = $validated['employee_id'] ?? null;
+
+        if ($employeeId !== null) {
+            Gate::authorize(PermissionName::ReviewRequests->value);
+            $employee = Employee::findOrFail($employeeId);
+        } else {
+            $employee = $request->user()->employee;
+            abort_if($employee === null, 422, "Ce compte n'est rattaché à aucune fiche du personnel.");
+        }
+
+        $exitPass = $this->exitPasses->createDraft($employee, $validated);
 
         return EmployeeRequestResource::forDisplay($exitPass)->response()->setStatusCode(201);
     }
