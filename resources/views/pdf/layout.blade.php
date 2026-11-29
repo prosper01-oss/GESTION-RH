@@ -6,9 +6,14 @@
     <style>
         @page { margin: 2cm 1.8cm; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 10.5pt; color: #111; }
-        .header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 24px; }
-        .header .org { font-size: 16pt; font-weight: bold; letter-spacing: 1px; }
-        .header .sub { font-size: 9.5pt; }
+        .header { border-bottom: 2px solid #1a5f7a; padding-bottom: 10px; margin-bottom: 24px; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-logo { width: 52pt; vertical-align: middle; }
+        .header-logo img { width: 48pt; height: 48pt; }
+        .header-text { vertical-align: middle; text-align: center; }
+        .header-text .org { font-size: 16pt; font-weight: bold; letter-spacing: 1px; color: #1a5f7a; }
+        .header-text .sub { font-size: 9pt; color: #444; }
+        .header-pad { width: 52pt; }
         h1 { text-align: center; font-size: 15pt; text-transform: uppercase; margin: 0 0 4px; }
         .reference { text-align: center; font-family: 'DejaVu Sans Mono', monospace; margin-bottom: 24px; }
         table.data { width: 100%; border-collapse: collapse; }
@@ -25,9 +30,25 @@
     </style>
 </head>
 <body>
+@php
+    $logoPath = resource_path('images/logo-omit.jpg');
+    $logoSrc  = file_exists($logoPath) ? 'data:image/jpeg;base64,'.base64_encode(file_get_contents($logoPath)) : null;
+@endphp
     <div class="header">
-        <div class="org">OMIT</div>
-        <div class="sub">Organisation Médicale Interentreprise de Toliara</div>
+        <table class="header-table">
+            <tr>
+                <td class="header-logo">
+                    @if($logoSrc)
+                        <img src="{{ $logoSrc }}" alt="OMIT">
+                    @endif
+                </td>
+                <td class="header-text">
+                    <div class="org">OMIT</div>
+                    <div class="sub">Organisation Médicale Interentreprise de Toliara</div>
+                </td>
+                <td class="header-pad"></td>
+            </tr>
+        </table>
     </div>
     @yield('content')
     <div class="footer">Document généré le {{ now()->format('d/m/Y à H:i') }} par l'application de gestion du personnel de l'OMIT</div>
